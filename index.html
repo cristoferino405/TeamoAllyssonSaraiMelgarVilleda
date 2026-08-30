@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para el amor de mi vida - Nuestro Viaje Juntos</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-principal: #f7f3ec;      
+            --bg-tarjeta: #ffffff;        
+            --texto-oscuro: #3d2c25;      
+            --texto-suave: #7d6b62;        
+            --rosa-pastel: #f7d6c8;        
+            --rosa-vivo: #d46a4c;          
+            --mapa-linea: rgba(184, 134, 11, 0.35);
+            --fuente-scrapbook: 'Caveat', cursive;
+            --fuente-elegante: 'Playfair Display', serif;
+            --fuente-lectura: 'Quicksand', sans-serif;
+            --sombra-suave: 0 10px 30px rgba(61, 44, 37, 0.06);
+            --sombra-polaroid: 0 15px 35px rgba(61, 44, 37, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-oscuro);
+            font-family: var(--fuente-lectura);
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 5rem;
+            background-image: radial-gradient(rgba(184, 134, 11, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        body.bloqueado {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        #contenedor-petalos {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Estilo para los emojis cayendo de forma sutil y ligera */
+        .emoji-flotante {
+            position: absolute;
+            font-size: 1.2rem;
+            opacity: 0.6;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(212, 106, 76, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(184, 134, 11, 0.03) 0%, transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .pantalla-intro {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #f7d6c8; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 1s ease, transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .pergamino-cerrado {
+            background: #fff8db;
+            padding: 2rem 3rem;
+            border-radius: 8px;
+            box-shadow: 0 15px 40px rgba(61, 44, 37, 0.2);
+            text-align: center;
+            cursor: pointer;
+            border: 3px double var(--texto-oscuro);
+            transform: scale(1);
+            transition: transform 0.3s ease;
+            animation: flotarElemento 3s ease-in-out infinite;
+        }
+
+        .pergamino-cerrado:hover {
+            transform: scale(1.05);
+        }
+
+        .pergamino-cerrado h2 {
+            font-family: var(--fuente-elegante);
+            font-size: 1.8rem;
+            color: var(--texto-oscuro);
+            margin-bottom: 0.5rem;
+        }
+
+        .pergamino-cerrado p {
+            font-family: var(--fuente-scrapbook);
+            font-size: 1.6rem;
+            color: var(--rosa-vivo);
+        }
+
+        .pantalla-intro.desplegar {
+            transform: translateY(-100vh); 
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes entradaSuave {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes caidaLenta {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.6; }
+            85% { opacity: 0.6; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes flotarElemento {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        @keyframes agitar {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-2px, 1px) rotate(-1deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            60% { transform: translate(-1px, 2px) rotate(0deg); }
+            80% { transform: translate(2px, 1px) rotate(1deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        .interfaz-album {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1.5s ease 0.5s, transform 1.5s ease 0.5s;
+        }
+
+        body.activo .interfaz-album {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .portada-principal {
+            text-align: center;
+            padding: 4rem 1rem;
+            position: relative;
+        }
+
+        .portada-principal .fecha-marcada {
+            font-family: var(--fuente-scrapbook);
+            font-size: 1.8rem;
+            color: var(--rosa-vivo);
+            display: block;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+
+        .portada-principal h1 {
+            font-family: var(--fuente-elegante);
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--texto-oscuro);
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .washi-tape-titulo {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1deg);
+            width: 160px;
+            height: 35px;
+            background: rgba(247, 214, 200, 0.6);
+            backdrop-filter: blur(2px);
+            border-left: 2px dashed rgba(0,0,0,0.05);
+            border-right: 2px dashed rgba(0,0,0,0.05);
+        }
+
+        .decoracion-separador {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 1.5rem 0;
+        }
+
+        .linea-separadora {
+            width: 80px;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--texto-suave), transparent);
+        }
+
+        .icono-separador {
+            font-size: 1.2rem;
+            color: var(--rosa-vivo);
+        }
+
+        .bloque-carta {
+            background: var(--bg-tarjeta);
+            padding: 3.5rem 3rem;
+            border-radius: 16px;
+            box-shadow: var(--sombra-suave);
+            border: 1px solid rgba(125, 107, 98, 0.05);
+            margin-bottom: 5rem;
+            position: relative;
+        }
+
+        .bloque-carta::after {
+            content: '';
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f7d6c8'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.5 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.5;
+        }
+
+        .parrafo-carta {
+            font-family: var(--fuente-lectura);
+            font-size: 1.2rem;
+            line-height: 2;
+            color: var(--texto-oscuro);
+            margin-bottom: 2rem;
+            text-align: justify;
+        }
+
+        .parrafo-destacado {
+            font-family: var(--fuente-elegante);
+            font-size: 1.4rem;
+            font-style: italic;
+            color: var(--rosa-vivo);
+            text-align: center;
+            margin: 2.5rem 0;
+            line-height: 1.6;
+        }
+
+        .firma-remitente {
+            font-family: var(--fuente-scrapbook);
+            font-size: 3rem;
+            color: var(--texto-oscuro);
+            text-align: right;
+            margin-top: 3rem;
+            transform: rotate(-1deg);
+        }
+
+        .seccion-mapa-tesoro {
+            margin-bottom: 6rem;
+            position: relative;
+        }
+
+        .titulo-seccion-galeria {
+            text-align: center;
+            font-family: var(--fuente-elegante);
+            font-size: 2.3rem;
+            margin-bottom: 1rem;
+            color: var(--texto-oscuro);
+        }
+
+        .sub-seccion-mapa {
+            text-align: center;
+            font-size: 1.05rem;
+            color: var(--texto-suave);
+            margin-bottom: 4rem;
+            font-style: italic;
+        }
+
+        .contenedor-mapa-ruta {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 5rem;
+        }
+
+        .svg-ruta-mapa {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .parada-tesoro {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .parada-tesoro:nth-child(even) {
+            flex-direction: row-reverse;
+            text-align: right;
+        }
+
+        .marco-mapa-foto {
+            background: #fff;
+            padding: 14px 14px 45px 14px;
+            box-shadow: 0 15px 35px rgba(61, 44, 37, 0.15);
+            border: 2px solid #d4b895;
+            width: 280px;
+            flex-shrink: 0;
+            position: relative;
+            transform: rotate(-2deg);
+            transition: transform 0.4s ease;
+        }
+
+        .parada-tesoro:nth-child(even) .marco-mapa-foto {
+            transform: rotate(2deg);
+        }
+
+        .marco-mapa-foto:hover {
+            transform: scale(1.04) rotate(0deg) !important;
+        }
+
+        .marco-mapa-foto::after {
+            content: '📍 X: DESTINO';
+            position: absolute;
+            bottom: 12px;
+            right: 15px;
+            font-family: var(--fuente-scrapbook);
+            font-size: 1.1rem;
+            color: var(--texto-suave);
+            letter-spacing: 1px;
+        }
+
+        .imagen-parada {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 2px;
+            filter: contrast(98%) saturate(105%);
+        }
+
+        .info-parada {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--sombra-suave);
+            border: 1px dashed rgba(212, 106, 76, 0.3);
+            flex-grow: 1;
+            position: relative;
+        }
+
+        .info-parada::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 20px;
+            height: 2px;
+            background: var(--rosa-vivo);
+        }
+
+        .parada-tesoro:nth-child(odd) .info-parada::before {
+            left: -20px;
+        }
+
+        .parada-tesoro:nth-child(even) .info-parada::before {
+            right: -20px;
+        }
+
+        .numero-parada {
+            font-family: var(--fuente-scrapbook);
+            font-size: 1.5rem;
+            color: var(--rosa-vivo);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .titulo-parada {
+            font-family: var(--fuente-elegante);
+            font-size: 1.6rem;
+            color: var(--texto-oscuro);
+            margin-bottom: 0.8rem;
+        }
+
+        .descripcion-parada {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--texto-suave);
+        }
+
+        .seccion-recuerdos-interactiva {
+            background: var(--bg-tarjeta);
+            border-radius: 24px;
+            padding: 3.5rem 2rem;
+            text-align: center;
+            box-shadow: var(--sombra-suave);
+            border: 1px solid rgba(125, 107, 98, 0.05);
+            margin-bottom: 4rem;
+        }
+
+        .titulo-frasco {
+            font-family: var(--fuente-elegante);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub-frasco {
+            font-size: 1.05rem;
+            color: var(--texto-suave);
+            margin-bottom: 2.5rem;
+        }
+
+        .contenedor-frasco {
+            position: relative;
+            width: 140px;
+            height: 180px;
+            margin: 0 auto 2rem auto;
+            cursor: pointer;
+            animation: flotarElemento 4s ease-in-out infinite;
+        }
+
+        .contenedor-frasco.animar {
+            animation: agitar 0.5s ease-in-out;
+        }
+
+        .frasco-grafico {
+            width: 100%;
+            height: 100%;
+            border: 4px solid var(--texto-oscuro);
+            border-radius: 20px 20px 40px 40px;
+            position: relative;
+            background: rgba(247, 214, 200, 0.15);
+            overflow: hidden;
+        }
+
+        .frasco-grafico::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 80px; height: 15px;
+            border: 4px solid var(--texto-oscuro);
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            background: var(--bg-principal);
+        }
+
+        .mini-corazones {
+            font-size: 1.5rem;
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0.7;
+        }
+
+        .pantalla-papelito {
+            min-height: 110px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .papelito-sacado {
+            background: #fff8db;
+            padding: 1.5rem;
+            border-radius: 4px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            font-family: var(--fuente-scrapbook);
+            font-size: 2.2rem;
+            color: #5c4d3c;
+            border-left: 5px solid var(--rosa-vivo);
+            transform: rotate(-1deg);
+            animation: entradaSuave 0.4s ease-out;
+            max-width: 600px;
+            line-height: 1.3;
+        }
+
+        .tablon-notas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .nota-adhesiva {
+            background: #fff;
+            padding: 1.5rem;
+            min-height: 160px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.02);
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .nota-adhesiva::before {
+            content: '';
+            position: absolute;
+            top: -10px; left: 35%;
+            width: 60px; height: 20px;
+            background: rgba(224, 122, 95, 0.2);
+            transform: rotate(-2deg);
+        }
+
+        .nota-adhesiva:nth-child(1) { background: #fbf2eb; transform: rotate(2deg); }
+        .nota-adhesiva:nth-child(2) { background: #f3f8f2; transform: rotate(-3deg); }
+        .nota-adhesiva:nth-child(3) { background: #f2f5f9; transform: rotate(1deg); }
+
+        .nota-adhesiva:hover {
+            transform: scale(1.05) rotate(0deg);
+            box-shadow: 0 12px 24px rgba(61, 44, 37, 0.1);
+        }
+
+        .nota-adhesiva .contenido-nota {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .nota-adhesiva .texto-inicial {
+            font-weight: bold;
+            color: var(--texto-suave);
+            font-size: 1.1rem;
+        }
+
+        .nota-adhesiva .texto-secreto {
+            font-family: var(--fuente-scrapbook);
+            font-size: 1.8rem;
+            color: var(--rosa-vivo);
+            display: none;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 768px) {
+            .interfaz-album { padding: 1rem 1rem; }
+            .portada-principal h1 { font-size: 2.8rem; }
+            .bloque-carta { padding: 2.5rem 1.8rem; margin-bottom: 4rem; }
+            .parada-tesoro, .parada-tesoro:nth-child(even) {
+                flex-direction: column;
+                text-align: center;
+                gap: 1.5rem;
+            }
+            .info-parada::before { display: none; }
+            .svg-ruta-mapa { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            .portada-principal h1 { font-size: 2.3rem; }
+            .firma-remitente { font-size: 2.4rem; }
+            .papelito-sacado { font-size: 1.7rem; padding: 1rem; }
+            .marco-mapa-foto { width: 100%; max-width: 260px; }
+        }
+    </style>
+</head>
+<body class="bloqueado"> 
+    
+    <div class="pantalla-intro" id="intro-bloque">
+        <div class="pergamino-cerrado" onclick="abrirCortina()">
+            <h2>Te almantezco 💛</h2>
+            <p>Toca para desplegar amuuuuu</p>
+        </div>
+    </div>
+
+    <div id="contenedor-petalos"></div>
+
+    <div class="interfaz-album">
+        
+        <header class="portada-principal">
+            <div class="washi-tape-titulo"></div>
+            <span class="fecha-marcada" id="fecha-actual"></span>
+            <h1>Para la dueña de mi vida</h1>
+            <div class="decoracion-separador">
+                <div class="linea-separadora"></div>
+                <span class="icono-separador">⭐</span>
+                <div class="linea-separadora"></div>
+            </div>
+        </header>
+
+        <section class="bloque-carta">
+            <p class="parrafo-carta">
+Para ti, Alita de pollo
+
+🍗.<br><br>
+
+Quiero que esta carta sea una forma de decirte algo que quizás muchas veces te he dicho, pero que nunca me cansaré de repetirte: no tienes que tener miedo de perderme por alguien más, porque en mi vida no existe un lugar que alguien pueda ocupar que no sea el tuyo. No hay otra persona en mi mente, en mi corazón ni en mi alma. Te elegí a ti, y cada día vuelvo a elegirte.<br><br>
+
+Sé que quizás hay cosas que viviste antes que hicieron que una parte de ti aprendiera a tener miedo, a pensar que en algún momento podía llegar alguien más o que yo podía terminar haciéndote el mismo daño que otros te hicieron. No sé exactamente qué pasó dentro de ti para sentirlo así, pero sí sé algo: yo no soy ellos. No quiero cometer los mismos errores ni hacerte sentir que tienes que competir por mi amor. Quizás ellos no supieron ver todo lo que yo veo en ti, esas partes que para mí son imposibles de reemplazar.<br><br>
+
+También existe esa parte de ti que despierta algo en mí que no sé explicar. Hay veces en las que basta una palabra tuya, una mirada o simplemente pensarte para sentir cómo mi piel se eriza y algo dentro de mí comienza a arder por ti. Uno de mis deseos es conocer cada lunar, cada rincón de tu piel y cada una de las cicatrices que la vida dejó en tu corazón, no para cambiarlas, sino para aprenderlas, saber dónde alguna vez dolió y encontrar la forma de llenarlo de amor. Me encanta cómo puedes encender mi cuerpo sin siquiera tocarme y, al mismo tiempo, hacer que mi alma quiera acercarse cada vez más a la tuya. Intento ser sincero con lo enfermo que estoy, con esta forma tan intensa de desearte y de querer perderme dentro de tu cuerpo, como quien teme entrar al fuego, pero aun así se entrega a morir en las llamas de tu infierno.<br><br>
+
+Me encantan tus mensajes inesperados, esos audios que llegan de la nada y terminan sacándome una sonrisa, tus ocurrencias, incluso las cosas más tontas que haces y que quizás tú ni siquiera consideras importantes. Me gustan tus nalgadas, tus cachetadas, tus abrazos, tus formas de molestarme y cada pequeña cosa que haces sin pensar demasiado. Porque contigo aprendí que muchas veces son precisamente esas pequeñas cosas las que terminan significándolo todo.<br><br>
+
+Y sé que muchas veces no he sido el mejor. He cometido errores, he dicho cosas que quizás no debía y he tenido momentos en los que no supe hacer las cosas como quería. No quiero esconder eso ni fingir que siempre lo he hecho bien. Pero contigo quiero que sea diferente. No porque simplemente haya decidido cambiar, sino porque mi alma quiere corresponder a la tuya. Porque cuando alguien te entrega un amor tan bonito, lo único que quiero es aprender a cuidarlo como merece.<br><br>
+
+Quiero ser mejor para ti. Quiero crecer contigo, aprender de ti, aprender a entenderte, a escucharte y a amarte de la manera en que tú necesitas ser amada. Quiero que cada día podamos conocernos un poco más y que, incluso después de muchos años, todavía encontremos razones para elegirnos.<br><br>
+
+Quiero ser esa persona en la que puedas descansar cuando estés cansada, la mano que encuentres cuando tengas miedo y el lugar al que puedas volver cuando el mundo se sienta demasiado pesado. Quiero que cuando mires hacia atrás algún día, puedas decir que conmigo fue diferente, que conmigo no tuviste que vivir con miedo de que alguien más llegara, porque siempre supiste que mi corazón ya tenía dueña.<br><br>
+
+Y si algún día vuelves a sentir ese miedo, quiero que recuerdes esto: no tienes que ser perfecta para que te ame, ni tienes que hacer nada para que me quede. Te amo por cada parte de ti, por tus locuras, tus ocurrencias, tus días buenos y también por aquellos en los que no sabes qué hacer contigo misma. Te amo en lo grande, pero sobre todo en esas pequeñas cosas que hacen que seas tú y nadie más.<br><br>
+
+No sé qué nos depare la vida ni cuántos años nos queden por delante, pero sí sé con quién quiero vivirlos. Quiero seguir encontrándote en cada etapa, seguir descubriendo partes de ti que todavía no conozco y construir contigo todo eso que algún día soñamos. Quiero crecer a tu lado y, mientras lo hacemos, convertirme cada día en alguien que esté a la altura del amor que siento por ti.<br><br>
+
+Algún día escuché una frase y hoy la reclamo ante ti: “Toda rosa tiene sus espinas; tú muéstrame cuáles son las tuyas y yo te mostraré unas manos dispuestas a sangrar por ti”.<br><br>
+
+Porque no quiero simplemente tenerte en mi vida.<br><br>
+
+Quiero construir una vida contigo.<br><br>
+
+Te amo, Allysson.
+            </p>
+            <p class="parrafo-carta">
+            </p>
+            <p class="parrafo-destacado">
+                "Porque no importa el tiempo ni la distancia, mi lugar favorito en el mundo siempre será estar a tu lado."
+            </p>
+          
+            <div class="firma-remitente">Te amo muchísimo. 💛 </div>
+        </section>
+
+        <!-- SECCIÓN DE MOMENTOS ESTILO MAPA DEL TESORO CON FOTOS DE ELLA Y DESCRIPCIÓN -->
+        <section class="seccion-mapa-tesoro">
+            <h2 class="titulo-seccion-galeria">El mapa de mi felicidad</h2>
+            <p class="sub-seccion-mapa">Recorriendo los caminos de nuestro amor</p>
+
+            <div class="contenedor-mapa-ruta">
+                <svg class="svg-ruta-mapa" viewBox="0 0 950 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M 200 100 Q 750 300 250 500 T 700 750" stroke="#d46a4c" stroke-width="3" stroke-dasharray="8 8" opacity="0.4"/>
+                </svg>
+
+                <!-- Parada 1 -->
+                <article class="parada-tesoro">
+                    <div class="marco-mapa-foto">
+                        <img src="ella1.png" alt="Ella sonriendo" class="imagen-parada">
+                    </div>
+                    <div class="info-parada">
+                        <span class="numero-parada">Parada 01 🌟</span>
+                        <h3 class="titulo-parada">La pequeña tú.</h3>
+                        <p class="descripcion-parada">
+                            Aquí veo a esa pequeña que, sin saberlo, algún día se convertiría en la mujer que hoy tanto amo. Su inocencia, su sonrisa y esa ternura que aún vive en ti me hacen querer abrazar el pasado y cuidar cada etapa que te llevó hasta mí.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Parada 2 -->
+                <article class="parada-tesoro">
+                    <div class="marco-mapa-foto">
+                        <img src="ella2.png" alt="Ella en un momento especial" class="imagen-parada">
+                    </div>
+                    <div class="info-parada">
+                        <span class="numero-parada">Parada 02 🌟</span>
+                        <h3 class="titulo-parada">Entre días y sueños</h3>
+                        <p class="descripcion-parada">
+                            Aquí comenzó una etapa distinta, una en la que poco a poco fuiste descubriendo quién eras, anhelando momentos, sueños y experiencias que hoy forman parte de ti. Me gusta imaginar todo lo que viviste en esos años, porque cada pequeño instante fue construyendo, sin que lo supieras, a la persona maravillosa que algún día llegaría a mi vida.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Parada 3 -->
+                <article class="parada-tesoro">
+                    <div class="marco-mapa-foto">
+                        <img src="ella3.png" alt="Ella siendo ella" class="imagen-parada">
+                    </div>
+                    <div class="info-parada">
+                        <span class="numero-parada">Parada 03 🌟</span>
+                        <h3 class="titulo-parada">Sol nublado</h3>
+                        <p class="descripcion-parada">
+                            Quizás hay días en los que no entiendes por qué algunas cosas tienen que doler tanto, momentos en los que una sonrisa no siempre significa que todo esté bien. Pero me gusta pensar que Dios me dio la dicha de llegar a tu vida para estar a tu lado en esos momentos, para escucharte, cuidarte y recordarte que nunca tendrías que cargar sola con aquello que te pesa.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Parada 4 -->
+                <article class="parada-tesoro">
+                    <div class="marco-mapa-foto">
+                        <img src="ella4.png" alt="Ella siendo ella" class="imagen-parada">
+                    </div>
+                    <div class="info-parada">
+                        <span class="numero-parada">Parada 04 🌟</span>
+                        <h3 class="titulo-parada">Eres tú</h3>
+                        <p class="descripcion-parada">
+                            Siempre me han gustado esas ocurrencias tuyas, desde la más pequeña hasta la más divertida, esa forma tan tuya de hacer las cosas y encontrarle algo especial hasta a los momentos más simples. Son parte de esa esencia que te hace ser tú, y que con el tiempo aprendí a querer, incluso esos detalles que quizás para otros pasarían desapercibidos.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Parada 5 -->
+                <article class="parada-tesoro">
+                    <div class="marco-mapa-foto">
+                        <img src="ella5.png" alt="Ella siendo ella" class="imagen-parada">
+                    </div>
+                    <div class="info-parada">
+                        <span class="numero-parada">Parada 05 🌟</span>
+                        <h3 class="titulo-parada">Vistazo a tu alma</h3>
+                        <p class="descripcion-parada">
+                            Tus ojos tienen una forma de mirarme que todavía no sé cómo explicar, pero que siempre logra quedarse conmigo. Hay algo en ellos que me hace sentir en casa, que calma todo lo que llevo dentro y me hace querer quedarme un poco más en cada mirada, como si en ese instante no necesitara nada más, porque en ellos habita el reflejo de un chico loco por amor.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Parada 6 -->
+                <article class="parada-tesoro">
+                    <div class="marco-mapa-foto">
+                        <img src="ella6.png" alt="Ella sonriendo de nuevo" class="imagen-parada">
+                    </div>
+                    <div class="info-parada">
+                        <span class="numero-parada">Parada 06 🌟</span>
+                        <h3 class="titulo-parada">Hoy aquí</h3>
+                        <p class="descripcion-parada">
+Y después de recorrer algunos momentos de tu vida, llego hasta esta versión de ti, la que hoy tengo frente a mí. Quizás no pueda conocer cada instante que te trajo hasta aquí, pero amo poder conocer a la mujer en la que te has convertido  y tener la dicha de compartir contigo los días que aún nos quedan por vivir, porque eres increible, allysson.                        </p>
+                    </div>
+                </article>
+
+                <!-- Parada 7 -->
+                <article class="parada-tesoro">
+                    <div class="marco-mapa-foto">
+                        <img src="ella7.png" alt="Mirando hacia el futuro" class="imagen-parada">
+                    </div>
+                    <div class="info-parada">
+                        <span class="numero-parada">Parada 07, mi tesorotesoro 
+
+🗝️</span>
+                        <h3 class="titulo-parada">Al fin te encontré</h3>
+                        <p class="descripcion-parada">
+Y si algo deseo después de todo lo que hemos vivido, es que esto apenas sea el comienzo. Quiero imaginar un futuro a tu lado, una casa llena de nuestras risas, momentos que todavía no conocemos y, algún día, pequeños pedacitos de nosotros creciendo a nuestro lado. Seré yo el pilar de ese puente que ayudará a nuestros pequeños a avanzar hasta el otro lado, y seré yo quien tome tu mano cuando tropieces, cuando caigas y cuando necesites recordar que nunca tendrás que caminar sola. Quiero una vida contigo, verla crecer junto a ti y llegar juntos hasta donde la vida nos permita, porque mientras estemos juntos, para mí será más suficiente.  .                          </p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="seccion-recuerdos-interactiva">
+            <h2 class="titulo-frasco">Nuestro Frasco de Amor </h2>
+            <p class="sub-frasco">Toca el frasco para sacar un papelito amooooooor.</p>
+            
+            <div class="contenedor-frasco" id="frasco" onclick="sacarPapelito()">
+                <div class="frasco-grafico">
+                    <div class="mini-corazones">❤️✨❤️</div>
+                </div>
+            </div>
+
+            <div class="pantalla-papelito">
+                <div id="zona-papelito">
+                    <p class="papelito-sacado">¡Que toques el frazco mi amor! ✨</p>
+                </div>
+            </div>
+
+            <h3 class="titulo-frasco" style="font-size: 1.8rem; margin-top: 1rem;">Notas Secretas </h3>
+            <p class="sub-frasco" style="margin-bottom: 1.5rem;">Amor, tocalas como tocas mi culito.</p>
+
+            <div class="tablon-notas">
+                <div class="nota-adhesiva" onclick="revelarNota(this)">
+                    <div class="contenido-nota">
+                        <span class="texto-inicial">Lo que más amo de ti... 💫</span>
+                        <span class="texto-secreto">Amo todo de ti, simplemente tú.</span>
+                    </div>
+                </div>
+                <div class="nota-adhesiva" onclick="revelarNota(this)">
+                    <div class="contenido-nota">
+                        <span class="texto-inicial">Canciones que me recuerdan a ti...🎵</span>
+                        <span class="texto-secreto">Telephones<br>
+Piel Canela<br>
+Chachachá<br>
+Lokita por mí<br>
+Brillas<br>
+La Mujer Perfecta<br>
+Mi Corazón Es Tuyo<br>
+Die For You</span>
+                    </div>
+                </div>
+                <div class="nota-adhesiva" onclick="revelarNota(this)">
+                    <div class="contenido-nota">
+                        <span class="texto-inicial">Mi gran deseo... 🎈</span>
+                        <span class="texto-secreto">Tener 10 hijos mi amor. Si, agregue uno más.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.getElementById('fecha-actual').textContent = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        function abrirCortina() {
+            document.getElementById('intro-bloque').classList.add('desplegar');
+            document.body.classList.remove('bloqueado');
+            document.body.classList.add('activo');
+            crearLluviaEmojis();
+        }
+
+        function crearLluviaEmojis() {
+            const contenedor = document.getElementById('contenedor-petalos');
+            const listaEmojis = ['🌸'];
+            
+            // Reducimos la cantidad a solo 10 para que sea sutil y no estorbe ni maree
+            for (let i = 0; i < 10; i++) {
+                const span = document.createElement('span');
+                span.classList.add('emoji-flotante');
+                span.textContent = listaEmojis[Math.floor(Math.random() * listaEmojis.length)];
+                span.style.left = Math.random() * 100 + 'vw';
+                span.style.top = '-30px';
+                
+                const duracion = Math.random() * 5 + 6; // Animación más lenta (6 a 11 segundos)
+                span.style.animation = `caidaLenta ${duracion}s linear infinite`;
+                span.style.animationDelay = Math.random() * 8 + 's';
+                
+                contenedor.appendChild(span);
+            }
+        }
+
+        const mensajesFrasco = [
+            "Eres lo mejor que me ha pasado en la vida. ",
+            "Tu risa es mi canción favorita. ",
+            "Amo cada segundo que paso a tu lado. ",
+            "Eres el sueño del que nunca quiero despertar. ",
+            "Gracias por hacer mi mundo mucho más feliz. ",
+            "Contigo todo tiene más sentido y color. "
+        ];
+
+        function sacarPapelito() {
+            const frasco = document.getElementById('frasco');
+            frasco.classList.add('animar');
+            setTimeout(() => frasco.classList.remove('animar'), 500);
+
+            const mensajeAleatorio = mensajesFrasco[Math.floor(Math.random() * mensajesFrasco.length)];
+            const zona = document.getElementById('zona-papelito');
+            zona.innerHTML = `<p class="papelito-sacado">${mensajeAleatorio}</p>`;
+        }
+
+        function revelarNota(nota) {
+            const textoInicial = nota.querySelector('.texto-inicial');
+            const textoSecreto = nota.querySelector('.texto-secreto');
+            
+            if (textoSecreto.style.display === 'block') {
+                textoSecreto.style.display = 'none';
+                textoInicial.style.display = 'block';
+            } else {
+                textoInicial.style.display = 'none';
+                textoSecreto.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
